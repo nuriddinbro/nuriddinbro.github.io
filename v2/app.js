@@ -379,7 +379,7 @@ function init() {
     const e = U.uIntro.value;
     // в шапке - крупно, в разделах с панелями - чуть меньше, чтобы был ровный отступ от текста
     const inHero = 1 - Math.min(1, prog);
-    crystal.scale.setScalar((.75 + .25 * e) * (wideNow ? .8 + .2 * inHero : .6));
+    crystal.scale.setScalar((.75 + .25 * e) * (wideNow ? .8 + .2 * inHero : .52));
     // фигура смотрит на зрителя (на камеру) и лишь мягко покачивается; при перетекании делает пол-оборота
     const camAz = camA[i] + (camA[i + 1] - camA[i]) * f;
     const rotTarget = camAz + (reduce ? 0 : Math.sin(t * .25) * .32) + Math.sin(f * Math.PI) * .7 + mouse.x * .35;
@@ -389,7 +389,7 @@ function init() {
     const wide = camera.aspect > 1.1;
     const viewW = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.length() * camera.aspect;
     crystal.position.x = wide ? sideNow * Math.min(viewW * .25, 3.6) : 0;
-    crystal.position.y = wide ? 0 : 1.75; // на телефоне - выше, над текстом
+    crystal.position.y = wide ? 0 : (2.05 - Math.min(1, prog) * .45); // на телефоне - выше, над текстом
     rings.forEach((r, k) => { r.rotation.z += dt * (.05 + k * .03) * (k % 2 ? -1 : 1); });
 
     // камера

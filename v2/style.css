@@ -245,7 +245,7 @@ main { position: relative; z-index: 1; }
   .hud { padding: 0 16px; }
   .hud-top { height: 62px; }
   .scene, .scene.right { justify-content: center; padding: 11vh 14px; min-height: 0; }
-  #s0 { padding-top: 90px; }
+  #s0 { padding-top: 90px; align-items: flex-end; padding-bottom: 12vh; } /* на телефоне текст шапки внизу, шар - сверху */
   .panel { padding: 26px 20px; background: rgba(255,255,255,.62); }
   .job { grid-template-columns: 1fr; }
   .j-when { grid-row: auto; }
