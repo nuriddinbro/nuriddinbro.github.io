@@ -108,7 +108,8 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cv = document.createElement("canvas"); veil.appendChild(cv);
   cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
-  const dpr = Math.min(devicePixelRatio || 1, 2), g = cv.getContext("2d");
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const dpr = touch ? 1 : Math.min(devicePixelRatio || 1, 1.5), g = cv.getContext("2d"); // на телефоне - обычное разрешение, так легче
   const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
   if (still || !g) { setTimeout(finish, 300); return; }
 
@@ -119,25 +120,41 @@
     const o = off.getContext("2d");
     o.font = `700 ${fs}px Unbounded, "Segoe UI", Arial, sans-serif`; o.textAlign = "center"; o.textBaseline = "middle";
     o.fillText("НА", W / 2, H / 2);
-    const data = o.getImageData(0, 0, W, H).data, pts = [], step = Math.max(2, Math.round(fs / 52));
+    const data = o.getImageData(0, 0, W, H).data, step = Math.max(2, Math.round(fs / 52));
+    let pts = [];
     for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y]);
+    // точек не больше ~1100 на телефоне и ~2200 на компьютере - иначе кадры "проседают"
+    const MAX = touch ? 1100 : 2200;
+    if (pts.length > MAX) { const keep = MAX / pts.length; pts = pts.filter(() => Math.random() < keep); }
     const P = pts.map(([x, y]) => {
-      const a = Math.random() * 6.283, r = (.35 + Math.random() * .5) * Math.max(W, H);
-      return { x, y, sx: W / 2 + Math.cos(a) * r, sy: H / 2 + Math.sin(a) * r, d: Math.random() * .35, c: Math.random() < .3 ? C2 : C1, s: (1.6 + Math.random() * 1.8) * dpr };
+      const a = Math.random() * 6.283, r = (.35 + Math.random() * .5) * Math.max(W, H), b = Math.random() * 6.283;
+      return { x, y, sx: W / 2 + Math.cos(a) * r, sy: H / 2 + Math.sin(a) * r, d: Math.random() * .35,
+        vx: Math.cos(b) * (20 + Math.random() * 50) * dpr, vy: (Math.sin(b) * 30 - 30 - Math.random() * 40) * dpr, // куда улетит при рассыпании
+        c: Math.random() < .3 ? 1 : 0, s: (1.6 + Math.random() * 1.8) * dpr };
     });
-    const t0 = performance.now(), IN = 1100, HOLD = 380, OUT = 700;
-    const ease = x => 1 - Math.pow(1 - x, 3);
+    const t0 = performance.now(), IN = 1100, HOLD = 350, OUT = 1000;
+    const easeOut = x => 1 - Math.pow(1 - x, 3), easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const cols = [C1, C2];
     (function frame(now) {
       const t = now - t0;
       g.clearRect(0, 0, W, H);
-      for (const p of P) {
-        let x, y, al = 1;
-        if (t < IN + HOLD) { const k = ease(Math.min(1, Math.max(0, (t / IN - p.d) / (1 - p.d)))); x = p.sx + (p.x - p.sx) * k; y = p.sy + (p.y - p.sy) * k; al = .25 + .75 * k; }
-        else { const k = ease(Math.min(1, (t - IN - HOLD) / OUT)); x = p.x + (p.x - W / 2) * k * .6; y = p.y - k * 40 * dpr * (1 + p.d * 3); al = 1 - k; }
-        g.globalAlpha = al; g.fillStyle = p.c; g.fillRect(x, y, p.s, p.s);
+      // все точки одного цвета рисуем одним действием - это в разы быстрее, чем по одной
+      const out = t > IN + HOLD ? easeInOut(Math.min(1, (t - IN - HOLD) / OUT)) : 0;
+      g.globalAlpha = out ? 1 - out : Math.min(1, t / 500);
+      for (let ci = 0; ci < 2; ci++) {
+        g.fillStyle = cols[ci]; g.beginPath();
+        for (const p of P) {
+          if (p.c !== ci) continue;
+          let x, y;
+          if (!out) { const k = easeOut(Math.min(1, Math.max(0, (t / IN - p.d) / (1 - p.d)))); x = p.sx + (p.x - p.sx) * k; y = p.sy + (p.y - p.sy) * k; }
+          else { x = p.x + p.vx * out * 2.2; y = p.y + p.vy * out * 2.2; } // плавно разлетаются в разные стороны, как песок от ветра
+          g.rect(x, y, p.s, p.s);
+        }
+        g.fill();
       }
-      if (t > IN + HOLD * .6 && !veil.classList.contains("gone")) finish(); // дымка начинает таять, пока точки рассыпаются
-      if (t < IN + HOLD + OUT) requestAnimationFrame(frame); else cv.remove();
+      // дымка тает, когда точки уже почти рассеялись - чтобы не грузить телефон двумя анимациями сразу
+      if (out > .55 && !veil.classList.contains("gone")) finish();
+      if (t < IN + HOLD + OUT) requestAnimationFrame(frame); else { if (!veil.classList.contains("gone")) finish(); cv.remove(); }
     })(t0);
   }
   // ждем шрифт (не дольше 0,7 секунды), чтобы буквы были в стиле сайта

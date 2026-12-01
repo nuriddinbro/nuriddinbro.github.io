@@ -495,3 +495,8 @@ html[data-panel="glass"] .panel:hover::after { opacity: 1; }
   .tg-fab svg { width: 18px; height: 18px; }
   .tg-fab.show { transform: translate(-50%, 0); opacity: 1; }
 }
+/* Телефон: буквы заголовка появляются без размытия (размытие - тяжелая операция и дает рывки) */
+@media (pointer: coarse) {
+  .title .c, .title em { filter: none !important; }
+  @keyframes frost { to { opacity: 1; transform: none; } }
+}
