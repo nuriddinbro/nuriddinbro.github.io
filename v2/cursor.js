@@ -19,6 +19,8 @@
   const size = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
   size(); addEventListener("resize", size);
 
+  // цвет снежинок берется из текущего цветового варианта (--fx в style.css)
+  const FX = getComputedStyle(root).getPropertyValue("--fx").trim() || "160,215,255";
   const flakes = []; let dirty = false;
   let mx = -100, my = -100, rx = -100, ry = -100, lx = 0, ly = 0;
   addEventListener("pointermove", e => {
@@ -51,8 +53,8 @@
       g.save();
       g.translate(f.x * dpr, f.y * dpr); g.rotate(f.rot);
       g.globalAlpha = f.a * .9;
-      if (f.star) { g.strokeStyle = "rgba(160,215,255,.9)"; g.lineWidth = .9 * dpr; snowflake(f.r * dpr * 1.4); }
-      else { g.fillStyle = "rgba(190,225,255,.6)"; g.beginPath(); g.arc(0, 0, f.r * dpr * .5, 0, 6.28); g.fill(); } // без размытия тени - намного легче
+      if (f.star) { g.strokeStyle = `rgba(${FX},.9)`; g.lineWidth = .9 * dpr; snowflake(f.r * dpr * 1.4); }
+      else { g.fillStyle = `rgba(${FX},.6)`; g.beginPath(); g.arc(0, 0, f.r * dpr * .5, 0, 6.28); g.fill(); } // без размытия тени - намного легче
       g.restore();
     }
   })();

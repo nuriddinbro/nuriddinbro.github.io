@@ -16,6 +16,9 @@
   }
   size(); addEventListener("resize", size);
 
+  // цвета песчинок - из текущего цветового варианта
+  const css = getComputedStyle(document.documentElement);
+  const C_ACC = css.getPropertyValue("--accent").trim() || "#6cc4ff", C_INK = css.getPropertyValue("--ink-2").trim() || "#cfdcf0";
   const grains = []; let dirty = false;
   let hover = null, visible = true;
   title.addEventListener("pointermove", e => { hover = { x: e.clientX, y: e.clientY }; });
@@ -56,7 +59,7 @@
       p.x += p.vx; p.y += p.vy; p.vy += .006; p.life -= .009;
       if (p.life <= 0) { grains.splice(i, 1); continue; }
       g.globalAlpha = p.a * p.life;
-      g.fillStyle = p.blue ? "#6cc4ff" : "#cfdcf0";
+      g.fillStyle = p.blue ? C_ACC : C_INK;
       g.beginPath(); g.arc(p.x * dpr, p.y * dpr, p.r * dpr, 0, 6.283); g.fill();
     }
     if (grains.length > 500) grains.splice(0, grains.length - 500);

@@ -7,7 +7,20 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const isMobile = matchMedia("(max-width: 860px)").matches || matchMedia("(pointer: coarse)").matches;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FOG = new THREE.Color("#070b16");
+// Цветовые варианты сайта (выбираются в index.html: data-theme на <html>)
+// c0/c1 - основной цвет точек (внутри/снаружи), c2/c3 - редкие точки другого оттенка
+const PALETTES = {
+  night: { bg: "#070b16", c0: "#73a8ff", c1: "#d9edff", c2: "#ffffff", c3: "#a894ff", alpha: 1, ring: "#7fa8ff", snow: "#9cc4ff", snowOp: .55, far: "#16213a", edge: "#6f95d8", edgeOp: .2 },
+  frost: { bg: "#dde4ea", c0: "#8fb3cc", c1: "#2a7fae", c2: "#4f6b80", c3: "#1c9ad0", alpha: .95, ring: "#1c86b5", snow: "#ffffff", snowOp: .85, far: "#f4f7f9", edge: "#ffffff", edgeOp: .45 },
+  white: { bg: "#f4f5f7", c0: "#a3b0c7", c1: "#3557c9", c2: "#5a6273", c3: "#2f5bff", alpha: .9, ring: "#2f5bff", snow: "#aeb7c8", snowOp: .5, far: "#ffffff", edge: "#c9d0dc", edgeOp: .5 },
+  paper: { bg: "#efe8dc", c0: "#d0ad8e", c1: "#b5562e", c2: "#7a6350", c3: "#e0703c", alpha: .95, ring: "#c2552c", snow: "#ffffff", snowOp: .8, far: "#f8f3ea", edge: "#ffffff", edgeOp: .5 },
+  lilac: { bg: "#ebe8f4", c0: "#b3a6dc", c1: "#5d41d0", c2: "#7a6f9c", c3: "#d65a94", alpha: .95, ring: "#6a4ce0", snow: "#ffffff", snowOp: .85, far: "#f8f6fd", edge: "#ffffff", edgeOp: .5 }
+};
+const THEME = PALETTES[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : "night";
+const PAL = PALETTES[THEME], LIGHT = THEME !== "night";
+// цвет для шейдера "как есть" (без пересчета цветового пространства)
+const v3 = h => new THREE.Vector3(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
+const FOG = new THREE.Color(PAL.bg);
 
 let renderer;
 try {
@@ -33,9 +46,14 @@ function init() {
   const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .1, 100);
 
   // Свет: мягкий рассеянный + ключевой сверху-справа (дает объем песчинкам)
-  scene.add(new THREE.HemisphereLight("#8fb0ff", "#070b16", .7));
-  const key = new THREE.DirectionalLight("#bcd4ff", 1.6); key.position.set(4, 6, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight("#7f6bff", .8); rim.position.set(-6, -2, -4); scene.add(rim);
+  if (LIGHT) {
+    scene.add(new THREE.HemisphereLight("#ffffff", "#9fb0bf", 1.1));
+    const key = new THREE.DirectionalLight("#ffffff", 3.2); key.position.set(4, 6, 5); scene.add(key);
+  } else {
+    scene.add(new THREE.HemisphereLight("#8fb0ff", "#070b16", .7));
+    const key = new THREE.DirectionalLight("#bcd4ff", 1.6); key.position.set(4, 6, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight("#7f6bff", .8); rim.position.set(-6, -2, -4); scene.add(rim);
+  }
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const N = isMobile ? 4500 : 14000;
@@ -131,15 +149,18 @@ function init() {
     uEx: { value: 0 }, uMouse: { value: new THREE.Vector3(99, 99, 99) }, uHover: { value: 0 },
     uW: { value: [1, 0, 0, 0, 0, 0] }, uView: { value: new THREE.Vector3(0, 0, -1) },
     uTrail: { value: Array.from({ length: 16 }, () => new THREE.Vector4(99, 99, 99, 99)) },
-    uSize: { value: isMobile ? .06 : .05 }, uScale: { value: 1000 }, uObj: { value: 1 }
+    uSize: { value: isMobile ? .06 : .05 }, uScale: { value: 1000 }, uObj: { value: 1 },
+    uC0: { value: v3(PAL.c0) }, uC1: { value: v3(PAL.c1) }, uC2: { value: v3(PAL.c2) }, uC3: { value: v3(PAL.c3) }, uAlpha: { value: PAL.alpha }, uLight: { value: LIGHT ? 1 : 0 }
   };
+  // ночью точки светятся (складываются), на светлом фоне - обычные мягкие точки
   const mat = new THREE.ShaderMaterial({
-    uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: U, transparent: true, depthWrite: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending,
     vertexShader: `
       attribute vec3 aF0; attribute vec3 aF1; attribute vec3 aF2; attribute vec3 aF3; attribute vec3 aF4; attribute vec3 aF5;
       attribute float aSeed; attribute vec3 aDir; attribute float aTint;
       uniform float uW[6]; uniform vec4 uTrail[16]; uniform vec3 uView;
-      uniform float uTime, uMix, uIntro, uWind, uEx, uHover, uSize, uScale, uObj; uniform vec3 uWindDir, uMouse;
+      uniform float uTime, uMix, uIntro, uWind, uEx, uHover, uSize, uScale, uObj, uAlpha, uLight; uniform vec3 uWindDir, uMouse;
+      uniform vec3 uC0, uC1, uC2, uC3;
       varying vec3 vCol; varying float vA;
       void main() {
       float m = uMix;
@@ -174,23 +195,25 @@ function init() {
       // размер точки зависит от расстояния (ближе - крупнее), у каждой свой
       // большинство точек мелкие и тихие, редкие - крупные яркие "звезды"
       float big = pow(aSeed, 6.0);
-      gl_PointSize = max(1.5, uSize * (.5 + big * 2.2) * uScale * uObj / -mv.z);
+      // на светлом фоне точки мельче (без ореола, иначе выглядят как пятна)
+      gl_PointSize = max(1.5, uSize * mix(.5 + big * 2.2, .3 + big * .9, uLight) * uScale * uObj / -mv.z);
       // цвет: снаружи ярче, внутри тише; основа - ледяной голубой, часть точек белые, часть сиреневые
       float shade = smoothstep(.25, 1.0, clamp(length(shape) / 1.6, 0.0, 1.0));
-      vec3 ice = mix(vec3(.45, .66, 1.0), vec3(.85, .93, 1.0), shade);
-      vCol = aTint < .62 ? ice : (aTint < .88 ? vec3(1.0) : vec3(.66, .58, 1.0));
+      vec3 ice = mix(uC0, uC1, shade);
+      vCol = aTint < .62 ? ice : (aTint < .88 ? uC2 : uC3);
       // мягкое мерцание, как у звезд
       float tw = .7 + .3 * sin(uTime * (1.2 + aSeed * 2.4) + aSeed * 60.0);
-      vA = (.16 + .34 * shade + big * .5) * tw;
+      vA = min(1.0, (.16 + .34 * shade + big * .5) * tw * uAlpha);
       }`,
     fragmentShader: `
-      varying vec3 vCol; varying float vA;
+      varying vec3 vCol; varying float vA; uniform float uLight;
       void main() {
         float d = length(gl_PointCoord - .5) * 2.0;
         if (d > 1.0) discard;
         float glow = pow(1.0 - d, 2.4);                // мягкий ореол
         float core = smoothstep(.35, .0, d) * .8;      // яркая серединка
-        gl_FragColor = vec4(vCol, (glow + core) * vA);
+        float disc = smoothstep(1.0, .55, d);          // светлый фон: аккуратная мягкая точка
+        gl_FragColor = vec4(vCol, min(1.0, mix(glow + core, disc, uLight) * vA));
       }`
   });
   const sand = new THREE.Points(geo, mat);
@@ -200,7 +223,7 @@ function init() {
   scene.add(crystal);
 
   // Тонкие светящиеся орбиты вокруг
-  const ringMat = new THREE.MeshBasicMaterial({ color: "#7fa8ff", transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false });
+  const ringMat = new THREE.MeshBasicMaterial({ color: PAL.ring, transparent: true, opacity: LIGHT ? .35 : .22, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false });
   const rings = [[2.45, .006, .35, .1], [2.95, .004, -.25, .5], [3.5, .003, .1, -.4]].map(([r, tube, rx, rz]) => {
     const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 6, 160), ringMat);
     m.rotation.set(Math.PI / 2 + rx, 0, rz); crystal.add(m); return m;
@@ -224,17 +247,18 @@ function init() {
   const snowP = new Float32Array(SN * 3), snowS = new Float32Array(SN);
   for (let i = 0; i < SN; i++) { snowP.set([rnd(-14, 14), rnd(-8, 8), rnd(-14, 6)], i * 3); snowS[i] = rnd(.2, 1); }
   const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(snowP, 3));
-  scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: sprite, color: "#9cc4ff", size: .06, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: true })));
+  scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: sprite, color: PAL.snow, size: LIGHT ? .07 : .06, transparent: true, opacity: PAL.snowOp, depthWrite: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending, fog: true })));
 
   // ---------- Глубина фона ----------
   const farGroup = new THREE.Group(); scene.add(farGroup);
-  // далекие звезды
-  const STN = isMobile ? 500 : 1600, stP = new Float32Array(STN * 3);
+  // далекие звезды (только ночью)
+  const STN = LIGHT ? 0 : isMobile ? 500 : 1600, stP = new Float32Array(STN * 3);
   for (let k = 0; k < STN; k++) { const u = rnd(-1, 1), a = rnd(0, 6.283), s = Math.sqrt(1 - u * u), r = rnd(35, 60); stP.set([s * Math.cos(a) * r, u * r * .6, s * Math.sin(a) * r], k * 3); }
   const stGeo = new THREE.BufferGeometry(); stGeo.setAttribute("position", new THREE.BufferAttribute(stP, 3));
   farGroup.add(new THREE.Points(stGeo, new THREE.PointsMaterial({ map: sprite, color: "#cfe0ff", size: .22, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
-  const farMat = new THREE.MeshStandardMaterial({ color: "#16213a", roughness: .35, metalness: .2, flatShading: true, envMapIntensity: .35 });
-  const farEdge = new THREE.LineBasicMaterial({ color: "#6f95d8", transparent: true, opacity: .2, fog: true });
+  const farMat = LIGHT ? new THREE.MeshStandardMaterial({ color: PAL.far, roughness: .5, metalness: 0, flatShading: true, envMapIntensity: .8 })
+    : new THREE.MeshStandardMaterial({ color: PAL.far, roughness: .35, metalness: .2, flatShading: true, envMapIntensity: .35 });
+  const farEdge = new THREE.LineBasicMaterial({ color: PAL.edge, transparent: true, opacity: PAL.edgeOp, fog: true });
   const FAR = isMobile ? 5 : 22, far = [];
   for (let k = 0; k < FAR; k++) {
     const g = Math.random() < .5 ? new THREE.OctahedronGeometry(rnd(.25, .8)) : new THREE.IcosahedronGeometry(rnd(.25, .7), 0);
@@ -265,17 +289,17 @@ function init() {
     const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
   })();
   const cloudMat = (sd, op) => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uSeed: { value: sd }, uOp: { value: op }, uTex: { value: cloudTex } },
+    transparent: true, depthWrite: false, fog: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uSeed: { value: sd }, uOp: { value: op }, uTex: { value: cloudTex }, uLight: { value: LIGHT ? 1 : 0 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
-      varying vec2 vUv; uniform float uTime, uSeed, uOp; uniform sampler2D uTex;
+      varying vec2 vUv; uniform float uTime, uSeed, uOp, uLight; uniform sampler2D uTex;
       void main(){
         float c = texture2D(uTex, vUv * vec2(1.8, .8) + vec2(uTime * .006 + uSeed, uSeed * .37)).a;
         float edge = smoothstep(0.0, .25, vUv.x) * smoothstep(1.0, .75, vUv.x) * smoothstep(0.0, .3, vUv.y) * smoothstep(1.0, .6, vUv.y);
-        // туманность: сине-сиреневая дымка, очень тихая
-        vec3 col = mix(vec3(.22, .36, .95), vec3(.5, .3, .9), fract(uSeed * .73));
-        gl_FragColor = vec4(col, c * edge * uOp * .24);
+        // ночью - сине-сиреневая туманность, на светлом фоне - белые облака
+        vec3 col = mix(mix(vec3(.22, .36, .95), vec3(.5, .3, .9), fract(uSeed * .73)), vec3(1.0), uLight);
+        gl_FragColor = vec4(col, c * edge * uOp * mix(.24, 1.0, uLight));
       }`
   });  const clouds = (isMobile ? [[-9, .55, 1.3]] : [[-9, .55, 1.3], [-15, .45, 7.7], [-4.5, .28, 3.1]]).map(([z, op, sd]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(46, 16), cloudMat(sd, op));
@@ -289,8 +313,8 @@ function init() {
       void main(){ float a = smoothstep(0.0, .5, vUv.x) * smoothstep(1.0, .5, vUv.x) * pow(vUv.y, 1.6);
         a *= .5 + .5 * sin(uTime * .35 + vUv.x * 3.0); gl_FragColor = vec4(1.0, 1.0, 1.0, a * .16); }`
   });
-  // лучи света ночью не нужны (список пустой)
-  [].forEach(([x, w, rot]) => {
+  // лучи света - только в светлых вариантах и на компьютере
+  (LIGHT && !isMobile ? [[-3, 1.4, .18], [1.5, 2.4, -.12], [5, 1.8, .22], [8, 2.8, -.05]] : []).forEach(([x, w, rot]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 18), rayMat);
     m.position.set(x, 4, -10); m.rotation.z = rot + .35; scene.add(m);
   });
