@@ -27,6 +27,9 @@
   /* Узор фона: по умолчанию topo (живые линии рельефа); ?bg=aura / dunes / grid / none */
   var bg = new URLSearchParams(location.search).get("bg") || (t === "night" ? "" : "topo");
   if (/^(aura|topo|dunes|grid)$/.test(bg)) h.setAttribute("data-bg", bg);
+  /* Стиль панелей: ?panel=glass / card / air */
+  var pn = new URLSearchParams(location.search).get("panel");
+  if (/^(glass|card|air)$/.test(pn || "")) h.setAttribute("data-panel", pn);
   /* Шрифт заголовков: по умолчанию wide (Unbounded + Manrope); ?font=serif - журнальный, ?font=onest - прежний */
   var FONTS = { serif: "Playfair+Display:ital,wght@0,400;0,500;1,500;1,600", wide: "Unbounded:wght@300;400;600;700&family=Manrope:wght@400;500;600;700" };
   var f = new URLSearchParams(location.search).get("font") || "wide";
@@ -42,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="v2/style.css?v=27">
+<link rel="stylesheet" href="v2/style.css?v=28">
 </head>
 <body>
 
