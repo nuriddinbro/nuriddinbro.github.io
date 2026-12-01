@@ -17,7 +17,7 @@
   label();
 
   let ctx, master, wet, music, track;
-  const TRACK_URL = new URL("snowfall.mp3", document.currentScript.src).href;
+  const TRACK_URL = new URL("snowfall.m4a",document.currentScript.src).href;
   const MUSIC_VOL = .16; // тихо: примерно 16% громкости
 
   function build() {

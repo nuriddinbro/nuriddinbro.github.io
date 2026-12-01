@@ -1,5 +1,5 @@
-// Версия 2: светлая морозная 3D-сцена.
-// В центре - кристалл из тысяч матовых песчинок (как песчаная скульптура), вокруг - тонкие кольца, туман и снег.
+// Версия 3: ночная сцена.
+// В центре - фигура из тысяч мягких светящихся точек (как звездная пыль), вокруг - тонкие орбиты, туманности и звезды.
 // Прокрутка (родная, без перехвата): песок срывается шлейфом, как на ветру, и собирается в форму раздела:
 // кристалл -> кольцо -> двойная спираль -> куб -> планета с кольцом -> снова кристалл.
 import * as THREE from "three";
@@ -7,7 +7,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const isMobile = matchMedia("(max-width: 860px)").matches || matchMedia("(pointer: coarse)").matches;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FOG = new THREE.Color("#dde4ea");
+const FOG = new THREE.Color("#070b16");
 
 let renderer;
 try {
@@ -33,12 +33,12 @@ function init() {
   const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, .1, 100);
 
   // Свет: мягкий рассеянный + ключевой сверху-справа (дает объем песчинкам)
-  scene.add(new THREE.HemisphereLight("#ffffff", "#9fb0bf", 1.1));
-  const key = new THREE.DirectionalLight("#ffffff", 3.2); key.position.set(4, 6, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight("#b8e2f2", 1.0); rim.position.set(-6, -2, -4); scene.add(rim);
+  scene.add(new THREE.HemisphereLight("#8fb0ff", "#070b16", .7));
+  const key = new THREE.DirectionalLight("#bcd4ff", 1.6); key.position.set(4, 6, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight("#7f6bff", .8); rim.position.set(-6, -2, -4); scene.add(rim);
 
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const N = isMobile ? 2400 : 12000;
+  const N = isMobile ? 4500 : 14000;
 
   // ---------- Формы из песка: у каждой песчинки своя точка в каждой форме ----------
   // шапка - шар, опыт - силуэт, портфолио - щит с галочкой, навыки - гарнитура, языки - Сатурн, контакты - конверт
@@ -113,37 +113,35 @@ function init() {
     } catch (e) {}
   })();
 
-  // ---------- Песчинки: InstancedMesh + шейдер, который двигает их на видеокарте ----------
-  const grainGeo = new THREE.OctahedronGeometry(.046, 0); // 8 граней вместо 20 - в 2,5 раза легче
-  const geo = new THREE.InstancedBufferGeometry().copy(grainGeo);
-  geo.instanceCount = N;
+  // ---------- Светящиеся точки: Points + шейдер, который двигает их на видеокарте ----------
+  const geo = new THREE.BufferGeometry();
   // все 6 фигур загружаются в видеокарту один раз - дальше только смешиваются (без лагов)
-  const aF = forms.map(fm => new THREE.InstancedBufferAttribute(fm.slice(), 3));
+  const aF = forms.map(fm => new THREE.BufferAttribute(fm.slice(), 3));
   const seed = new Float32Array(N), dir = new Float32Array(N * 3), tint = new Float32Array(N);
   for (let i = 0; i < N; i++) { seed[i] = Math.random(); const u = rnd(-1, 1), a = rnd(0, 6.283), s = Math.sqrt(1 - u * u); dir.set([s * Math.cos(a), u, s * Math.sin(a)], i * 3); tint[i] = Math.random(); }
+  geo.setAttribute("position", new THREE.BufferAttribute(fSphere.slice(), 3));
   aF.forEach((at, k) => geo.setAttribute("aF" + k, at));
-  geo.setAttribute("aSeed", new THREE.InstancedBufferAttribute(seed, 1));
-  geo.setAttribute("aDir", new THREE.InstancedBufferAttribute(dir, 3));
-  geo.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 1));
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  geo.setAttribute("aDir", new THREE.BufferAttribute(dir, 3));
+  geo.setAttribute("aTint", new THREE.BufferAttribute(tint, 1));
 
   const U = {
     uTime: { value: 0 }, uMix: { value: 0 }, uIntro: { value: reduce ? 1 : 0 },
     uWind: { value: 0 }, uWindDir: { value: new THREE.Vector3(0, 1, 0) },
     uEx: { value: 0 }, uMouse: { value: new THREE.Vector3(99, 99, 99) }, uHover: { value: 0 },
     uW: { value: [1, 0, 0, 0, 0, 0] }, uView: { value: new THREE.Vector3(0, 0, -1) },
-    uTrail: { value: Array.from({ length: 16 }, () => new THREE.Vector4(99, 99, 99, 99)) }
+    uTrail: { value: Array.from({ length: 16 }, () => new THREE.Vector4(99, 99, 99, 99)) },
+    uSize: { value: isMobile ? .06 : .05 }, uScale: { value: 1000 }, uObj: { value: 1 }
   };
-  // на телефоне - упрощенный свет (MeshLambert), на компьютере - полноценный
-  const mat = isMobile ? new THREE.MeshLambertMaterial({ color: "#c6d3dd" }) : new THREE.MeshStandardMaterial({ color: "#a9bccb", roughness: .78, metalness: 0, envMapIntensity: .45 });
-  mat.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U);
-    sh.vertexShader = `
+  const mat = new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `
       attribute vec3 aF0; attribute vec3 aF1; attribute vec3 aF2; attribute vec3 aF3; attribute vec3 aF4; attribute vec3 aF5;
       attribute float aSeed; attribute vec3 aDir; attribute float aTint;
       uniform float uW[6]; uniform vec4 uTrail[16]; uniform vec3 uView;
-      uniform float uTime, uMix, uIntro, uWind, uEx, uHover; uniform vec3 uWindDir, uMouse;
-      varying float vShade; varying float vTint;
-    ` + sh.vertexShader.replace("#include <begin_vertex>", `
+      uniform float uTime, uMix, uIntro, uWind, uEx, uHover, uSize, uScale, uObj; uniform vec3 uWindDir, uMouse;
+      varying vec3 vCol; varying float vA;
+      void main() {
       float m = uMix;
       vec3 shape = aF0 * uW[0] + aF1 * uW[1] + aF2 * uW[2] + aF3 * uW[3] + aF4 * uW[4] + aF5 * uW[5];
       vec3 p = shape;
@@ -171,25 +169,38 @@ function init() {
       }
       // появление: песок слетается из облака
       p = mix(aDir * (4.0 + aSeed * 5.0), p, uIntro);
-      vShade = clamp(length(shape) / 1.6, .0, 1.0);
-      vTint = aTint;
-      vec3 transformed = position * (0.7 + aSeed * .7) + p;
-    `);
-    sh.fragmentShader = `varying float vShade; varying float vTint;
-    ` + sh.fragmentShader.replace("#include <color_fragment>", `
-      #include <color_fragment>
-      diffuseColor.rgb *= mix(.72, 1.0, smoothstep(.55, 1.0, vShade));      // внутри "тень", снаружи светлее
-      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.86, .93, 1.0), step(.7, vTint)); // часть песчинок с голубым оттенком
-    `);
-  };
-  const sand = new THREE.Mesh(geo, mat);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      // размер точки зависит от расстояния (ближе - крупнее), у каждой свой
+      // большинство точек мелкие и тихие, редкие - крупные яркие "звезды"
+      float big = pow(aSeed, 6.0);
+      gl_PointSize = max(1.5, uSize * (.5 + big * 2.2) * uScale * uObj / -mv.z);
+      // цвет: снаружи ярче, внутри тише; основа - ледяной голубой, часть точек белые, часть сиреневые
+      float shade = smoothstep(.25, 1.0, clamp(length(shape) / 1.6, 0.0, 1.0));
+      vec3 ice = mix(vec3(.45, .66, 1.0), vec3(.85, .93, 1.0), shade);
+      vCol = aTint < .62 ? ice : (aTint < .88 ? vec3(1.0) : vec3(.66, .58, 1.0));
+      // мягкое мерцание, как у звезд
+      float tw = .7 + .3 * sin(uTime * (1.2 + aSeed * 2.4) + aSeed * 60.0);
+      vA = (.16 + .34 * shade + big * .5) * tw;
+      }`,
+    fragmentShader: `
+      varying vec3 vCol; varying float vA;
+      void main() {
+        float d = length(gl_PointCoord - .5) * 2.0;
+        if (d > 1.0) discard;
+        float glow = pow(1.0 - d, 2.4);                // мягкий ореол
+        float core = smoothstep(.35, .0, d) * .8;      // яркая серединка
+        gl_FragColor = vec4(vCol, (glow + core) * vA);
+      }`
+  });
+  const sand = new THREE.Points(geo, mat);
   sand.frustumCulled = false;
   const crystal = new THREE.Group();
   crystal.add(sand);
   scene.add(crystal);
 
-  // Тонкие кольца вокруг (как орбиты)
-  const ringMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: .4, metalness: 0, transparent: true, opacity: .7 });
+  // Тонкие светящиеся орбиты вокруг
+  const ringMat = new THREE.MeshBasicMaterial({ color: "#7fa8ff", transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false });
   const rings = [[2.45, .006, .35, .1], [2.95, .004, -.25, .5], [3.5, .003, .1, -.4]].map(([r, tube, rx, rz]) => {
     const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 6, 160), ringMat);
     m.rotation.set(Math.PI / 2 + rx, 0, rz); crystal.add(m); return m;
@@ -213,12 +224,17 @@ function init() {
   const snowP = new Float32Array(SN * 3), snowS = new Float32Array(SN);
   for (let i = 0; i < SN; i++) { snowP.set([rnd(-14, 14), rnd(-8, 8), rnd(-14, 6)], i * 3); snowS[i] = rnd(.2, 1); }
   const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(snowP, 3));
-  scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: sprite, color: "#ffffff", size: .07, transparent: true, opacity: .85, depthWrite: false, fog: true })));
+  scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: sprite, color: "#9cc4ff", size: .06, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending, fog: true })));
 
   // ---------- Глубина фона ----------
   const farGroup = new THREE.Group(); scene.add(farGroup);
-  const farMat = new THREE.MeshStandardMaterial({ color: "#f4f7f9", roughness: .5, metalness: 0, flatShading: true, envMapIntensity: .8 });
-  const farEdge = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: .4, fog: true });
+  // далекие звезды
+  const STN = isMobile ? 500 : 1600, stP = new Float32Array(STN * 3);
+  for (let k = 0; k < STN; k++) { const u = rnd(-1, 1), a = rnd(0, 6.283), s = Math.sqrt(1 - u * u), r = rnd(35, 60); stP.set([s * Math.cos(a) * r, u * r * .6, s * Math.sin(a) * r], k * 3); }
+  const stGeo = new THREE.BufferGeometry(); stGeo.setAttribute("position", new THREE.BufferAttribute(stP, 3));
+  farGroup.add(new THREE.Points(stGeo, new THREE.PointsMaterial({ map: sprite, color: "#cfe0ff", size: .22, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
+  const farMat = new THREE.MeshStandardMaterial({ color: "#16213a", roughness: .35, metalness: .2, flatShading: true, envMapIntensity: .35 });
+  const farEdge = new THREE.LineBasicMaterial({ color: "#6f95d8", transparent: true, opacity: .2, fog: true });
   const FAR = isMobile ? 5 : 22, far = [];
   for (let k = 0; k < FAR; k++) {
     const g = Math.random() < .5 ? new THREE.OctahedronGeometry(rnd(.25, .8)) : new THREE.IcosahedronGeometry(rnd(.25, .7), 0);
@@ -249,7 +265,7 @@ function init() {
     const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
   })();
   const cloudMat = (sd, op) => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false,
+    transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
     uniforms: { uTime: { value: 0 }, uSeed: { value: sd }, uOp: { value: op }, uTex: { value: cloudTex } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
@@ -257,7 +273,9 @@ function init() {
       void main(){
         float c = texture2D(uTex, vUv * vec2(1.8, .8) + vec2(uTime * .006 + uSeed, uSeed * .37)).a;
         float edge = smoothstep(0.0, .25, vUv.x) * smoothstep(1.0, .75, vUv.x) * smoothstep(0.0, .3, vUv.y) * smoothstep(1.0, .6, vUv.y);
-        gl_FragColor = vec4(vec3(1.0), c * edge * uOp);
+        // туманность: сине-сиреневая дымка, очень тихая
+        vec3 col = mix(vec3(.22, .36, .95), vec3(.5, .3, .9), fract(uSeed * .73));
+        gl_FragColor = vec4(col, c * edge * uOp * .24);
       }`
   });  const clouds = (isMobile ? [[-9, .55, 1.3]] : [[-9, .55, 1.3], [-15, .45, 7.7], [-4.5, .28, 3.1]]).map(([z, op, sd]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(46, 16), cloudMat(sd, op));
@@ -271,7 +289,8 @@ function init() {
       void main(){ float a = smoothstep(0.0, .5, vUv.x) * smoothstep(1.0, .5, vUv.x) * pow(vUv.y, 1.6);
         a *= .5 + .5 * sin(uTime * .35 + vUv.x * 3.0); gl_FragColor = vec4(1.0, 1.0, 1.0, a * .16); }`
   });
-  (isMobile ? [] : [[-3, 1.4, .18], [1.5, 2.4, -.12], [5, 1.8, .22], [8, 2.8, -.05]]).forEach(([x, w, rot]) => {
+  // лучи света ночью не нужны (список пустой)
+  [].forEach(([x, w, rot]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 18), rayMat);
     m.position.set(x, 4, -10); m.rotation.z = rot + .35; scene.add(m);
   });
@@ -285,8 +304,11 @@ function init() {
     lastW = innerWidth; lastH = innerHeight;
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
+    setScale();
     renderer.render(scene, camera);
   }
+  // сколько пикселей занимает 1 единица сцены на расстоянии 1 (для размера точек)
+  function setScale() { U.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))); }
   resize(); addEventListener("resize", resize);
 
   // ---------- Прокрутка -> положение в истории (0..5) ----------
@@ -380,6 +402,7 @@ function init() {
     // в шапке - крупно, в разделах с панелями - чуть меньше, чтобы был ровный отступ от текста
     const inHero = 1 - Math.min(1, prog);
     crystal.scale.setScalar((.75 + .25 * e) * (wideNow ? .8 + .2 * inHero : .52));
+    U.uObj.value = crystal.scale.x;
     // фигура смотрит на зрителя (на камеру) и лишь мягко покачивается; при перетекании делает пол-оборота
     const camAz = camA[i] + (camA[i + 1] - camA[i]) * f;
     const rotTarget = camAz + (reduce ? 0 : Math.sin(t * .25) * .32) + Math.sin(f * Math.PI) * .7 + mouse.x * .35;
@@ -413,6 +436,6 @@ function init() {
     renderer.render(scene, camera);
 
     // автоподстройка: если кадры долгие - меньше песчинок и четкость
-    if (t > 2.5 && !lowered) { frames++; ftime += dt; if (frames >= 90) { if (ftime / frames > .022) { lowered = true; renderer.setPixelRatio(1); } frames = 0; ftime = 0; } }
+    if (t > 2.5 && !lowered) { frames++; ftime += dt; if (frames >= 90) { if (ftime / frames > .022) { lowered = true; renderer.setPixelRatio(1); setScale(); } frames = 0; ftime = 0; } }
   });
 }

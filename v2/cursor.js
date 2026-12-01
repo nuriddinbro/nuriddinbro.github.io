@@ -51,8 +51,8 @@
       g.save();
       g.translate(f.x * dpr, f.y * dpr); g.rotate(f.rot);
       g.globalAlpha = f.a * .9;
-      if (f.star) { g.strokeStyle = "rgba(28,134,181,.9)"; g.lineWidth = .9 * dpr; snowflake(f.r * dpr * 1.4); }
-      else { g.fillStyle = "rgba(28,134,181,.55)"; g.beginPath(); g.arc(0, 0, f.r * dpr * .5, 0, 6.28); g.fill(); } // без размытия тени - намного легче
+      if (f.star) { g.strokeStyle = "rgba(160,215,255,.9)"; g.lineWidth = .9 * dpr; snowflake(f.r * dpr * 1.4); }
+      else { g.fillStyle = "rgba(190,225,255,.6)"; g.beginPath(); g.arc(0, 0, f.r * dpr * .5, 0, 6.28); g.fill(); } // без размытия тени - намного легче
       g.restore();
     }
   })();

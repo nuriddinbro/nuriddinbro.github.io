@@ -56,7 +56,7 @@
       p.x += p.vx; p.y += p.vy; p.vy += .006; p.life -= .009;
       if (p.life <= 0) { grains.splice(i, 1); continue; }
       g.globalAlpha = p.a * p.life;
-      g.fillStyle = p.blue ? "#1c86b5" : "#33414e";
+      g.fillStyle = p.blue ? "#6cc4ff" : "#cfdcf0";
       g.beginPath(); g.arc(p.x * dpr, p.y * dpr, p.r * dpr, 0, 6.283); g.fill();
     }
     if (grains.length > 500) grains.splice(0, grains.length - 500);
