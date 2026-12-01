@@ -166,9 +166,93 @@ const EN = {
   dock_ct: "Contact"
 };
 
+// Узбекский перевод (латиница). Ключи те же, что у EN.
+const UZ = {
+  hero_name: "Nuriddin Axmedov",
+  hero_loc: "Toshkent, O‘zbekiston · masofaviy va frilans",
+  ch1_t: "Tajriba", ch1_s: "Liniyada 9 yil: operatordan call-markaz rahbarigacha",
+  ch2_t: "Portfolio", ch2_s: "Sifatni qanday tekshiraman va kontentni qanday moderatsiya qilaman",
+  ch3_t: "Ko‘nikmalar", ch3_s: "Nimalarni bilaman va qanchalik tez o‘rganaman",
+  ch4_t: "Tillar", ch4_s: "Mijozlar bilan ularning tilida gaplashaman",
+  ch5_t: "Aloqa", ch5_s: "Keyingi qadam sizdan",
+  jump_up: "Tepaga", jump_down: "Pastga", tl_now: "hozir",
+  h_l1: "Xush kelibsiz!", h_l2: "Bu", h_l3a: "mening", h_l3: "portfoliom",
+  hero_hint: "pastga aylantiring - nimalarni bilishimni ko‘rsataman",
+  hero_contact: "Bog‘lanish",
+  cv: "Rezyumeni yuklab olish · PDF",
+  about_p1: "Telekom, fintex, e-commerce va yetkazib berish sohasidagi kompaniyalarda mijozlarga xizmat ko‘rsatish bo‘yicha 9 yildan ortiq tajriba. Operatordan call-markaz rahbarigacha bo‘lgan yo‘lni bosib o‘tdim: murakkab murojaatlarni hal qildim, jamoani noldan yig‘dim, standartlarni joriy qildim, kontentni moderatsiya qildim va mijozlar bilan muloqotni lokalizatsiya qildim. Hozir Yandex Eats’da xizmat ko‘rsatish sifati uchun javob beraman.",
+
+  j1_when: "Fevral 2024 - hozirgacha",
+  j1_role: "Sifat nazorati mutaxassisi (QA)",
+  j1_d: "Mijozlar, hamkorlar va kuryerlar bilan muloqot sifatini nazorat qilish: chat va qo‘ng‘iroqlarni servis standartlari asosida baholash, tizimli xatolarni aniqlash va qo‘llab-quvvatlash jamoasi uchun tavsiyalar tayyorlash.",
+  j2_when: "Iyun 2023 - fevral 2024",
+  j2_role: "Kontent moderatori",
+  j2_d: "Foydalanuvchi kontentini platforma qoidalariga muvofiq moderatsiya qilish va qo‘llab-quvvatlash javob shablonlarini lokalizatsiya qilish (RU-UZ).",
+  j3_when: "Fevral 2023 - aprel 2023",
+  j3_role: "Call-markaz rahbari (Team Lead)",
+  j3_d: "Call-markazni noldan ishga tushirish: jamoani shakllantirish va o‘qitish, xizmat ko‘rsatish standartlarini joriy etish va ularga rioya qilinishini nazorat qilish.",
+  j4_when: "Avgust 2022 - fevral 2023",
+  j4_role: "Katta operator",
+  j4_d: "Operatorlar ishini muvofiqlashtirish, murakkab va eskalatsiya qilingan murojaatlarni hal qilish, sifat standartlarini saqlash.",
+  j5_when: "Aprel 2021 - avgust 2022",
+  j5_role: "Texnik yordam mutaxassisi",
+  j5_d: "To‘lov tizimi mijozlariga texnik yordam: to‘lovlar va servis ishlashi bo‘yicha savollarni hal qilish.",
+  j6_when: "Fevral 2017 - oktabr 2020",
+  j6_role: "1-toifali operator",
+  j6_d: "Davlat portallari orqali kelib tushgan fuqarolar murojaatlarini ko‘rib chiqish: O‘zbekiston Respublikasi Prezidenti, Aloqa vazirligi va Davlat aloqa inspeksiyasi portallari.",
+
+  pf_lead: "To‘qima ma’lumotlar asosidagi demo-keyslar: haqiqiy mijozlar va kompaniyalar haqidagi ma’lumotlarsiz ish yondashuvimni ko‘rsatadi.",
+  pf1_t: "Sifat nazorati", pf3_t: "Kontent moderatsiyasi", pf2_t: "Qanday ishlayman",
+  q_head: "Chat #QA-0417 · 40 daqiqa kechikish",
+  q1: "Salomlashish va tanishtirish",
+  q2: "Muammoni aniqlash",
+  q3: "Bilimlar bazasi bo‘yicha yechim",
+  q4: "Ohang va empatiya",
+  q4n: "empatiya ko‘rsatilmagan",
+  q5: "To‘g‘ri yakunlash",
+  q_total: "Natija",
+  was: "Edi",
+  was_t: "Buyurtma kechikmoqda. Kuting.",
+  now: "To‘g‘risi",
+  now_t: "Kutish qanchalik yoqimsizligini tushunaman. Kuryer 10 daqiqada yetib keladi, kechikish uchun esa sizga promokod berdim.",
+  m_head: "Moderatsiya navbati",
+  m1: "Sotuvchining telefon raqami ko‘rsatilgan e’lon", m1r: "platformadan tashqari kontaktlar taqiqlangan",
+  m2: "Haqoratli sharh", m2r: "muloqot qoidalari buzilgan",
+  m3: "Rasm mahsulotga mos emas", m3r: "xaridorni chalg‘itadi",
+  m4: "Mahsulot kartochkasi to‘g‘ri to‘ldirilgan", m4r: "qoidabuzarlik yo‘q",
+  m_rej: "Rad etildi", m_del: "O‘chirildi", m_fix: "Qayta ishlashga", m_ok: "Tasdiqlandi",
+  s1: "Tanlash", s1d: "Turli kanallar, smenalar va mavzulardan murojaatlarni olaman.",
+  s2: "Baholash", s2d: "Sifat kartasi, standartlar va bilimlar bazasi bo‘yicha tekshiraman.",
+  s3: "Tahlil", s3d: "Bir martalik xatolarni emas, takrorlanuvchi xatolarni izlayman.",
+  s4: "Fikr-mulohaza", s4d: "Xatoni tushuntiraman va qanday qilish to‘g‘riligini ko‘rsataman.",
+  s5: "Nazorat", s5d: "Natija ishda mustahkamlanganini tekshiraman.",
+
+  t0: "Qanday ko‘nikmalarga egasiz?",
+  sk1_t: "sifat va servis",
+  sk1_1: "Chat va qo‘ng‘iroqlar auditi", sk1_2: "Sifatni baholash kartasi", sk1_3: "Fikr-mulohaza",
+  sk1_4: "Xizmat ko‘rsatish standartlari", sk1_5: "O‘qitish va moslashtirish", sk1_6: "Kontent moderatsiyasi", sk1_7: "RU-UZ tarjima",
+  sk2_t: "ma’lumotlar va vositalar", sk2_2: "Admin-panellar", sk2_5: "Hisobotlar",
+  sk3_t: "texnika", sk3_1: "Ish joylarini sozlash", sk3_2: "Dastur va drayverlarni o‘rnatish", sk3_3: "Masofaviy yordam",
+  sk3_5: "Tizim administratorligi (o‘rganyapman)",
+  t1: "vazifalarni sifatli bajarish uchun ko‘nikmalar: mavjud",
+  t3: "xotirani yangilayapman va o‘rganyapman...",
+
+  l_uz: "O‘zbek tili", l_uz_l: "ona tili",
+  l_ru: "Rus tili", l_ru_l: "erkin, C1",
+  l_kz: "Qozoq tili", l_kz_l: "o‘rtadan yuqori, B2",
+  l_en: "Ingliz tili", l_en_l: "boshlang‘ich, A2",
+
+  ct_h1: "Keling,", ct_h2: "birga", ct_h3: "ishlaymiz",
+  ct_lead: "Qiziqarli takliflarga ochiqman. Yozing - bir kun ichida javob beraman.",
+  ct_email: "Pochta",
+  music_by: "Musiqa",
+  snd_hint: "istalgan joyni bosing - musiqa yoqiladi"
+};
+
 const META = {
   ru: { title: document.title },
-  en: { title: "Nuriddin Akhmedov - Customer Service, QA, Moderation, Translation" }
+  en: { title: "Nuriddin Akhmedov - Customer Service, QA, Moderation, Translation" },
+  uz: { title: "Nuriddin Axmedov - mijozlarga xizmat, QA, moderatsiya, tarjima" }
 };
 
 const nodes = document.querySelectorAll("[data-i18n]");
@@ -176,7 +260,8 @@ const RU = {};
 nodes.forEach(n => { RU[n.dataset.i18n] = n.textContent; });
 
 function setLang(lang) {
-  const dict = lang === "en" ? EN : RU;
+  if (!META[lang]) lang = "ru";
+  const dict = lang === "en" ? EN : lang === "uz" ? UZ : RU;
   nodes.forEach(n => {
     const v = dict[n.dataset.i18n];
     if (v) n.textContent = v;
@@ -199,6 +284,6 @@ document.querySelectorAll("[data-set-lang]").forEach(b => {
 
 let start = new URLSearchParams(location.search).get("lang");
 if (!start) { try { start = localStorage.getItem("lang"); } catch (e) {} }
-if (start === "en") setLang("en");
+if (start === "en" || start === "uz") setLang(start);
 
 // Кнопка резюме сама меняет файл по языку сайта (см. setLang): resume-ru.pdf / resume-en.pdf

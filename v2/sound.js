@@ -97,13 +97,18 @@
   ["pointerdown", "keydown", "touchend"].forEach(n => addEventListener(n, unlock, true));
 
   // Попытка включить музыку сразу при входе (часть браузеров разрешает, если человек уже бывал на сайте)
-  if (on) {
+  // На телефоне браузер все равно не даст играть без касания, поэтому трек там
+  // даже не начинаем качать: он грузится только после первого касания.
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (on && !touch) {
     try {
       build();
       ctx.resume().catch(() => {});
       track.preload = "auto";
       track.play().then(() => { if (ctx.state === "running") { fade(.9); ["pointerdown", "keydown", "touchend"].forEach(n => removeEventListener(n, unlock, true)); } }).catch(() => {});
     } catch (e) {}
+  }
+  if (on) {
     setTimeout(() => { if (on && (!ctx || ctx.state !== "running")) hint.classList.add("show"); }, 2600);
   }
 

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /classic.html
+
+Sitemap: https://nuriddinbro.github.io/sitemap.xml
