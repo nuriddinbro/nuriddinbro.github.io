@@ -392,7 +392,8 @@ function init() {
 
     // ветер от скорости прокрутки: песок срывается шлейфом
     const vel = dt > 0 ? (prog - lastProg) / dt : 0; lastProg = prog;
-    wind += (Math.min(.45, Math.abs(vel) * .6) - wind) * Math.min(1, dt * .9);
+    // на телефоне прокрутка рывками (палец, инерция) - ветер слабее и нарастает медленнее, чтобы песок не "дергался"
+    wind += (Math.min(isMobile ? .22 : .45, Math.abs(vel) * (isMobile ? .3 : .6)) - wind) * Math.min(1, dt * (isMobile ? .5 : .9));
     U.uWind.value = reduce ? 0 : wind;
     const sideNow = side[i] + (side[i + 1] - side[i]) * f;
     windSign += ((vel >= 0 ? 1 : -1) - windSign) * Math.min(1, dt * 1.2);
