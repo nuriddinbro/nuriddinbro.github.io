@@ -13,7 +13,7 @@ const PALETTES = {
   night: { bg: "#070b16", c0: "#73a8ff", c1: "#d9edff", c2: "#ffffff", c3: "#a894ff", alpha: 1, ring: "#7fa8ff", snow: "#9cc4ff", snowOp: .55, far: "#16213a", edge: "#6f95d8", edgeOp: .2 },
   frost: { bg: "#dde4ea", c0: "#8fb3cc", c1: "#2a7fae", c2: "#4f6b80", c3: "#1c9ad0", alpha: .95, ring: "#1c86b5", snow: "#ffffff", snowOp: .85, far: "#f4f7f9", edge: "#ffffff", edgeOp: .45 },
   white: { bg: "#f4f5f7", c0: "#a3b0c7", c1: "#3557c9", c2: "#5a6273", c3: "#2f5bff", alpha: .9, ring: "#2f5bff", snow: "#aeb7c8", snowOp: .5, far: "#ffffff", edge: "#c9d0dc", edgeOp: .5 },
-  paper: { bg: "#efe8dc", c0: "#d0ad8e", c1: "#b5562e", c2: "#7a6350", c3: "#e0703c", alpha: .95, ring: "#c2552c", snow: "#ffffff", snowOp: .8, far: "#f8f3ea", edge: "#ffffff", edgeOp: .5 },
+  paper: { bg: "#efe8dc", c0: "#d0ad8e", c1: "#b5562e", c2: "#7a6350", c3: "#e0703c", alpha: .95, ring: "#c2552c", snow: "#ffffff", snowOp: .8, far: "#f8f3ea", edge: "#ffffff", edgeOp: .5, clear: true },
   lilac: { bg: "#ebe8f4", c0: "#b3a6dc", c1: "#5d41d0", c2: "#7a6f9c", c3: "#d65a94", alpha: .95, ring: "#6a4ce0", snow: "#ffffff", snowOp: .85, far: "#f8f6fd", edge: "#ffffff", edgeOp: .5 }
 };
 const THEME = PALETTES[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : "night";
@@ -38,7 +38,7 @@ function init() {
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = FOG.clone();
+  scene.background = PAL.clear ? null : FOG.clone(); // clear: фон сцены прозрачный, виден фон страницы из CSS
   scene.fog = new THREE.FogExp2(FOG, .03);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), .04).texture;
