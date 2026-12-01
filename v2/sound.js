@@ -85,7 +85,10 @@
   // Подсказка: если браузер не дал включить звук сам - "нажмите в любом месте"
   const hint = document.createElement("span");
   hint.className = "snd-hint"; hint.setAttribute("data-i18n", "snd_hint");
-  hint.textContent = "нажмите в любом месте - включится музыка";
+  const HINT_RU = "нажмите в любом месте - включится музыка";
+  const hintText = l => (l === "en" && typeof EN !== "undefined" ? EN.snd_hint : l === "uz" && typeof UZ !== "undefined" ? UZ.snd_hint : HINT_RU);
+  hint.textContent = hintText(document.documentElement.lang);
+  document.addEventListener("langchange", e => { hint.textContent = hintText(e.detail); });
   btn.after(hint);
   const hideHint = () => hint.classList.remove("show");
 
