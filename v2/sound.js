@@ -111,7 +111,7 @@
       track.play().then(() => { if (ctx.state === "running") { fade(.9); ["pointerdown", "keydown", "touchend"].forEach(n => removeEventListener(n, unlock, true)); } }).catch(() => {});
     } catch (e) {}
   }
-  if (on) {
+  if (on && !new URLSearchParams(location.search).has("at")) { // в режиме снимков (?at=) подсказку не показываем
     setTimeout(() => { if (on && (!ctx || ctx.state !== "running")) hint.classList.add("show"); }, 2600);
   }
 
