@@ -256,13 +256,14 @@ function init() {
   for (let k = 0; k < STN; k++) { const u = rnd(-1, 1), a = rnd(0, 6.283), s = Math.sqrt(1 - u * u), r = rnd(35, 60); stP.set([s * Math.cos(a) * r, u * r * .6, s * Math.sin(a) * r], k * 3); }
   const stGeo = new THREE.BufferGeometry(); stGeo.setAttribute("position", new THREE.BufferAttribute(stP, 3));
   farGroup.add(new THREE.Points(stGeo, new THREE.PointsMaterial({ map: sprite, color: "#cfe0ff", size: .22, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })));
-  const farMat = LIGHT ? new THREE.MeshStandardMaterial({ color: PAL.far, roughness: .5, metalness: 0, flatShading: true, envMapIntensity: .8 })
+  // светлые темы: кристаллы как тонкое стекло - полупрозрачные грани и тонкий контур цвета темы
+  const farMat = LIGHT ? new THREE.MeshStandardMaterial({ color: PAL.far, roughness: .12, metalness: 0, flatShading: true, envMapIntensity: 1.3, transparent: true, opacity: .26, depthWrite: false })
     : new THREE.MeshStandardMaterial({ color: PAL.far, roughness: .35, metalness: .2, flatShading: true, envMapIntensity: .35 });
-  const farEdge = new THREE.LineBasicMaterial({ color: PAL.edge, transparent: true, opacity: PAL.edgeOp, fog: true });
+  const farEdge = new THREE.LineBasicMaterial({ color: LIGHT ? PAL.ring : PAL.edge, transparent: true, opacity: LIGHT ? .32 : PAL.edgeOp, fog: true });
   const FAR = isMobile ? 5 : 22, far = [];
   for (let k = 0; k < FAR; k++) {
     const g = Math.random() < .5 ? new THREE.OctahedronGeometry(rnd(.25, .8)) : new THREE.IcosahedronGeometry(rnd(.25, .7), 0);
-    g.scale(1, rnd(1.2, 2.2), 1);
+    g.scale(1, LIGHT ? rnd(1.05, 1.5) : rnd(1.2, 2.2), 1); // на светлом фоне - не "столбы", а аккуратные кристаллы
     const m = new THREE.Mesh(g, farMat);
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), farEdge));
     m.position.set(rnd(-16, 16), rnd(-5, 6), rnd(-24, -7));
