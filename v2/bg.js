@@ -117,10 +117,14 @@
     const uRes = gl.getUniformLocation(pr, "uRes"), uT = gl.getUniformLocation(pr, "uT"), uScroll = gl.getUniformLocation(pr, "uScroll");
     const c = acc.split(",").map(x => +x / 255); gl.uniform3f(gl.getUniformLocation(pr, "uCol"), c[0], c[1], c[2]);
 
-    cv.style.cssText = "width:100%;height:100%;display:block";
+    // На телефоне рисуем ОДИН раз чуть больше экрана, а движение делаем сдвигом картинки (это почти бесплатно).
+    // На компьютере - живая анимация (линии еще и меняют форму).
+    const big = mobile ? 1.3 : 1;
+    cv.style.cssText = mobile ? "position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block" : "width:100%;height:100%;display:block";
+    if (mobile && !still) cv.classList.add("drift");
     layer.appendChild(cv);
-    const scale = mobile ? .75 : Math.min(devicePixelRatio || 1, 1.25);
-    function fit() { cv.width = Math.round(innerWidth * scale); cv.height = Math.round(innerHeight * scale); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); }
+    const scale = mobile ? Math.min(devicePixelRatio || 1, 2) * .8 : Math.min(devicePixelRatio || 1, 1.25);
+    function fit() { cv.width = Math.round(innerWidth * big * scale); cv.height = Math.round(innerHeight * big * scale); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); }
     let lastW = 0;
     const onResize = () => { if (innerWidth === lastW && lastW) return; lastW = innerWidth; fit(); render(); };
     // старт с случайного места, чтобы рисунок каждый раз был немного другим
@@ -132,6 +136,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     onResize(); addEventListener("resize", onResize);
+    if (mobile) return true; // дальше двигает CSS (класс drift)
     if (still) { addEventListener("scroll", render, { passive: true }); return true; }
     (function loop(now) {
       requestAnimationFrame(loop);

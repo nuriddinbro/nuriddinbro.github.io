@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 - Нуриддин Ахмедов</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#efe8dc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2017'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='700' fill='%23efe8dc' text-anchor='middle'%3EНА%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&family=Manrope:wght@400;500&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Страница "не найдено" в стиле сайта: бумага, линии рельефа, стекло */
+  :root { --bg: #efe8dc; --ink: #2a2017; --ink-2: #4d4034; --muted: #6f604c; --accent: #c2552c; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    color: var(--ink); font: 400 16px/1.55 "Manrope", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(48% 52% at 78% 30%, rgba(238,150,108,.34), transparent 70%),
+      radial-gradient(42% 46% at 8% 88%, rgba(212,160,108,.30), transparent 70%),
+      linear-gradient(160deg, #f7f1e7 0%, #eee5d6 55%, #e3d6c1 100%);
+    display: grid; place-items: center; padding: 16px; overflow: hidden;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .card {
+    position: relative; z-index: 1; width: min(520px, 100%); padding: 40px 36px; border-radius: 24px; text-align: center;
+    background: linear-gradient(150deg, rgba(255,255,255,.5), rgba(255,250,242,.2));
+    border: 1px solid rgba(255,255,255,.75); box-shadow: 0 24px 60px rgba(110,70,30,.12), inset 0 1px 0 rgba(255,255,255,.95);
+    backdrop-filter: blur(6px) saturate(160%); -webkit-backdrop-filter: blur(6px) saturate(160%);
+  }
+  .code { font: 700 clamp(84px, 22vw, 140px)/1 "Unbounded", sans-serif; letter-spacing: -.05em; margin: 0;
+    background: linear-gradient(110deg, var(--ink) 10%, var(--accent) 60%, #7a4426); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lbl { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin: 18px 0 10px; }
+  h1 { font: 400 22px/1.3 "Unbounded", sans-serif; letter-spacing: -.02em; margin: 0 0 10px; }
+  p { color: var(--ink-2); margin: 0 0 6px; }
+  p.en { color: var(--muted); font-size: 14px; }
+  a.btn { display: inline-flex; align-items: center; height: 50px; padding: 0 26px; margin-top: 24px; text-decoration: none;
+    background: var(--ink); color: #fff; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .16em; text-transform: uppercase; transition: background .3s, transform .3s; }
+  a.btn:hover { background: var(--accent); transform: translateY(-2px); }
+</style>
+</head>
+<body>
+<canvas id="topo" aria-hidden="true"></canvas>
+<main class="card">
+  <p class="code">404</p>
+  <div class="lbl">страница не найдена · page not found</div>
+  <h1>Здесь пусто</h1>
+  <p>Похоже, ссылка устарела или в ней опечатка.</p>
+  <p class="en">This page doesn't exist. Let's go back to the portfolio.</p>
+  <a class="btn" href="/">← На главную</a>
+</main>
+<script>
+  // Линии рельефа (рисуются один раз), как на главной
+  (function () {
+    var c = document.getElementById("topo"), g = c.getContext("2d"); if (!g) return;
+    var k = Math.min(devicePixelRatio || 1, 1.5), W = c.width = innerWidth * k, H = c.height = innerHeight * k;
+    function h(x, y) { var v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); }
+    function n(x, y) { var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+      var a = h(xi, yi), b = h(xi + 1, yi), cc = h(xi, yi + 1), d = h(xi + 1, yi + 1); return a + (b - a) * u + (cc - a) * w + (a - b - cc + d) * u * w; }
+    function f(x, y) { var v = 0, a = .5; for (var o = 0; o < 3; o++) { v += a * n(x, y); x *= 2.03; y *= 2.03; a *= .42; } return v; }
+    var S = 7 * k, cols = Math.ceil(W / S) + 1, rows = Math.ceil(H / S) + 1, F = new Float32Array(cols * rows);
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) F[j * cols + i] = f(i * S / (H / 1.35) + 5.3, j * S / (H / 1.35) + 2.1) * 24;
+    g.lineWidth = k;
+    for (var lv = 1; lv < 24; lv++) {
+      g.strokeStyle = "rgba(194,85,44," + (lv % 4 === 0 ? .26 : .13) + ")"; g.beginPath();
+      for (j = 0; j < rows - 1; j++) for (i = 0; i < cols - 1; i++) {
+        var A = F[j * cols + i], B = F[j * cols + i + 1], C = F[(j + 1) * cols + i + 1], D = F[(j + 1) * cols + i], x = i * S, y = j * S, p = [];
+        if ((A < lv) !== (B < lv)) p.push([x + S * (lv - A) / (B - A), y]);
+        if ((B < lv) !== (C < lv)) p.push([x + S, y + S * (lv - B) / (C - B)]);
+        if ((D < lv) !== (C < lv)) p.push([x + S * (lv - D) / (C - D), y + S]);
+        if ((A < lv) !== (D < lv)) p.push([x, y + S * (lv - A) / (D - A)]);
+        if (p.length >= 2) { g.moveTo(p[0][0], p[0][1]); g.lineTo(p[1][0], p[1][1]); }
+        if (p.length === 4) { g.moveTo(p[2][0], p[2][1]); g.lineTo(p[3][0], p[3][1]); }
+      }
+      g.stroke();
+    }
+  })();
+</script>
+</body>
+</html>

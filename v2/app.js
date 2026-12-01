@@ -56,7 +56,7 @@ function init() {
   }
 
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const N = isMobile ? 4500 : 14000;
+  const N = isMobile ? 3200 : 14000; // на телефоне меньше точек - плавнее
 
   // ---------- Формы из песка: у каждой песчинки своя точка в каждой форме ----------
   // шапка - шар, опыт - силуэт, портфолио - щит с галочкой, навыки - гарнитура, языки - Сатурн, контакты - конверт
@@ -155,6 +155,7 @@ function init() {
   // ночью точки светятся (складываются), на светлом фоне - обычные мягкие точки
   const mat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, blending: LIGHT ? THREE.NormalBlending : THREE.AdditiveBlending,
+    defines: { TRAIL: isMobile ? 0 : 16 }, // след курсора нужен только мышке; на телефоне его не считаем
     vertexShader: `
       attribute vec3 aF0; attribute vec3 aF1; attribute vec3 aF2; attribute vec3 aF3; attribute vec3 aF4; attribute vec3 aF5;
       attribute float aSeed; attribute vec3 aDir; attribute float aTint;
@@ -179,7 +180,7 @@ function init() {
       vec3 dm = p - uMouse; dm -= dot(dm, uView) * uView; float dd = length(dm);
       p += normalize(dm + vec3(.0001)) * pow(smoothstep(.75, .0, dd), 2.0) * .1 * uHover;
       // след курсора: песчинки вдоль пути разлетаются и плавно оседают
-      for (int k = 0; k < 16; k++) {
+      for (int k = 0; k < TRAIL; k++) {
         vec4 tp = uTrail[k];
         float age = tp.w - aSeed * .06;                                   // почти без задержки
         float rise = 1.0 - pow(1.0 - clamp(age / .5, 0.0, 1.0), 3.0);     // сразу реагирует, мягко тормозит
@@ -302,7 +303,7 @@ function init() {
         vec3 col = mix(mix(vec3(.22, .36, .95), vec3(.5, .3, .9), fract(uSeed * .73)), vec3(1.0), uLight);
         gl_FragColor = vec4(col, c * edge * uOp * mix(.24, 1.0, uLight));
       }`
-  });  const clouds = (isMobile ? [[-9, .55, 1.3]] : [[-9, .55, 1.3], [-15, .45, 7.7], [-4.5, .28, 3.1]]).map(([z, op, sd]) => {
+  });  const clouds = (isMobile ? (LIGHT ? [] : [[-9, .55, 1.3]]) : [[-9, .55, 1.3], [-15, .45, 7.7], [-4.5, .28, 3.1]]).map(([z, op, sd]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(46, 16), cloudMat(sd, op));
     m.position.set(0, -2.5 + sd * .3, z); scene.add(m); return m;
   });

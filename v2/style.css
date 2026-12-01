@@ -456,3 +456,42 @@ html[data-panel="air"] .panel::before, html[data-panel="air"] .panel::after { wi
 html[data-panel="air"] .tl-card, html[data-panel="air"] .contacts a { background: transparent; border-style: dashed; }
 html[data-panel="air"] .chips li { background: transparent; }
 @media (max-width: 860px) { html[data-panel="air"] .panel { background: rgba(255,251,245,.45); } }
+/* ===== Телефон: облегченный режим (без размытия под стеклом и без "зерна" - это главные тормоза) ===== */
+html[data-theme="paper"] .bgfx { background: radial-gradient(48% 52% at 80% 34%, rgba(238,150,108,.34), transparent 70%), radial-gradient(42% 46% at 8% 88%, rgba(212,160,108,.30), transparent 70%), radial-gradient(40% 36% at 28% 6%, rgba(255,255,255,.75), transparent 70%), linear-gradient(160deg, #f7f1e7 0%, #eee5d6 55%, #e3d6c1 100%); overflow: hidden; }
+.bgfx .drift { animation: drift 140s ease-in-out infinite alternate; will-change: transform; }
+@keyframes drift { from { transform: translate3d(5%, 5%, 0); } to { transform: translate3d(-5%, -4%, 0); } }
+@media (max-width: 860px), (pointer: coarse) {
+  html[data-theme="paper"] body { background: var(--bg); }
+  html[data-theme="paper"] body::after { display: none; }
+  html.light .panel, html.light .btn-glass, html.light .jump-btn, html.light .snd-hint { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  html[data-panel="glass"] .panel { background: linear-gradient(150deg, rgba(255,253,249,.86), rgba(255,250,243,.74)); }
+  html[data-panel="air"] .panel, html[data-panel="card"] .panel { background: rgba(252,248,241,.84); }
+}
+
+/* ===== Кнопка День / Ночь ===== */
+.theme-btn { display: inline-grid; place-items: center; width: 32px; height: 30px; padding: 0; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+.theme-btn svg { width: 15px; height: 15px; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.theme-btn:hover svg { transform: rotate(40deg); }
+html.theme-out body { opacity: 0; transition: opacity .35s ease; }
+
+/* ===== Блик на стекле за курсором ===== */
+html[data-panel="glass"] .panel::after {
+  display: block; content: ""; position: absolute; inset: 0; width: auto; height: auto; border: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(340px circle at var(--gx, 50%) var(--gy, -40%), rgba(255,255,255,.32), rgba(255,255,255,.08) 40%, transparent 65%);
+  opacity: 0; transition: opacity .5s ease;
+}
+html[data-panel="glass"] .panel:hover::after { opacity: 1; }
+
+/* ===== Кнопка "Написать" на телефоне ===== */
+.tg-fab { display: none; }
+@media (max-width: 860px), (pointer: coarse) {
+  .tg-fab {
+    display: inline-flex; align-items: center; gap: 8px; position: fixed; left: 50%; bottom: 14px; z-index: 30;
+    transform: translate(-50%, 140%); opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s;
+    height: 44px; padding: 0 18px 0 14px; border-radius: 999px; text-decoration: none;
+    background: var(--ink); color: var(--on-ink); font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    box-shadow: 0 10px 28px rgba(40,25,10,.25);
+  }
+  .tg-fab svg { width: 18px; height: 18px; }
+  .tg-fab.show { transform: translate(-50%, 0); opacity: 1; }
+}
