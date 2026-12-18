@@ -495,6 +495,20 @@ html[data-panel="glass"] .panel:hover::after { opacity: 1; }
   .tg-fab svg { width: 18px; height: 18px; }
   .tg-fab.show { transform: translate(-50%, 0); opacity: 1; }
 }
+/* ===== Компьютер: облегчение для видеокарты =====
+   1) фон "бумаги" под топо и так закрыт слоем .bgfx - не держим его "закрепленным" (иначе он перерисовывается при каждой прокрутке)
+   2) зерно бумаги кладем в сам фон, а не отдельным слоем с наложением поверх всей страницы */
+html[data-theme="paper"][data-bg="topo"] body, html[data-theme="paper"][data-bg="dunes"] body { background: var(--bg); }
+html[data-theme="paper"][data-bg="topo"] body::after, html[data-theme="paper"][data-bg="dunes"] body::after { display: none; }
+html[data-theme="paper"][data-bg] .bgfx {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .26 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(48% 52% at 80% 34%, rgba(238,150,108,.34), transparent 70%), radial-gradient(42% 46% at 8% 88%, rgba(212,160,108,.30), transparent 70%), radial-gradient(40% 36% at 28% 6%, rgba(255,255,255,.75), transparent 70%), linear-gradient(160deg, #f7f1e7 0%, #eee5d6 55%, #e3d6c1 100%);
+}
+/* 3) если компьютер все равно не тянет (app.js ставит класс lite) - без размытия под стеклом */
+html.lite .panel, html.lite .btn-glass, html.lite .jump-btn, html.lite .snd-hint, html.lite .cur-ring { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.lite[data-panel="glass"] .panel { background: linear-gradient(150deg, rgba(255,253,249,.8), rgba(255,250,243,.62)); }
+
 /* Телефон: буквы заголовка появляются без размытия (размытие - тяжелая операция и дает рывки) */
 @media (pointer: coarse) {
   .title .c, .title em { filter: none !important; }

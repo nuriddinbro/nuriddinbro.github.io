@@ -9,7 +9,7 @@
   cv.className = "title-sand";
   document.body.appendChild(cv);
   const g = cv.getContext("2d");
-  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const dpr = 1; // песчинки крошечные - повышенная четкость не видна, а холст на весь экран в 2x тяжелый
   let box, W, H;
   function size() {
     W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;

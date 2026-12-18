@@ -29,7 +29,7 @@ try {
 if (renderer) init();
 
 function init() {
-  let dpr = Math.min(devicePixelRatio || 1, isMobile ? 1 : 1.4);
+  let dpr = Math.min(devicePixelRatio || 1, isMobile ? 1 : 1.25);
   renderer.setPixelRatio(dpr);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -316,9 +316,9 @@ function init() {
         a *= .5 + .5 * sin(uTime * .35 + vUv.x * 3.0); gl_FragColor = vec4(1.0, 1.0, 1.0, a * .16); }`
   });
   // лучи света - только в светлых вариантах и на компьютере
-  (LIGHT && !isMobile ? [[-3, 1.4, .18], [1.5, 2.4, -.12], [5, 1.8, .22], [8, 2.8, -.05]] : []).forEach(([x, w, rot]) => {
+  const rays = (LIGHT && !isMobile ? [[-3, 1.4, .18], [1.5, 2.4, -.12], [5, 1.8, .22], [8, 2.8, -.05]] : []).map(([x, w, rot]) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 18), rayMat);
-    m.position.set(x, 4, -10); m.rotation.z = rot + .35; scene.add(m);
+    m.position.set(x, 4, -10); m.rotation.z = rot + .35; scene.add(m); return m;
   });
 
   // ---------- Рендер ----------
@@ -368,7 +368,7 @@ function init() {
 
   // ---------- Цикл ----------
   const clock = new THREE.Clock();
-  let prog = progress(), intro = 0, wind = 0, lastProg = prog, trI = 0, lowered = false, frames = 0, ftime = 0, progV = 0, rotY = 0, windSign = 1;
+  let prog = progress(), intro = 0, wind = 0, lastProg = prog, trI = 0, level = 0, frames = 0, ftime = 0, progV = 0, rotY = 0, windSign = 1;
   const trAge = new Array(16).fill(99);
   const sm = x => x * x * x * (x * (x * 6 - 15) + 10); // очень плавная кривая (без рывков в начале и в конце)
   const invQ = new THREE.Quaternion(), wdir = new THREE.Vector3();
@@ -462,7 +462,21 @@ function init() {
 
     renderer.render(scene, camera);
 
-    // автоподстройка: если кадры долгие - меньше песчинок и четкость
-    if (t > 2.5 && !lowered) { frames++; ftime += dt; if (frames >= 90) { if (ftime / frames > .022) { lowered = true; renderer.setPixelRatio(1); setScale(); } frames = 0; ftime = 0; } }
+    // автоподстройка под слабый компьютер: если кадры долгие (меньше ~45 в секунду) - облегчаем по шагам
+    //   шаг 1: обычная четкость сцены; шаг 2: меньше песчинок, без облаков и лучей, без размытия под стеклом (класс lite)
+    if (t > 2.5 && level < 2 && !document.hidden) {
+      frames++; ftime += dt;
+      if (frames >= 90) {
+        if (ftime / frames > .022) {
+          if (level === 0 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); setScale(); level = 1; }
+          else {
+            level = 2; document.documentElement.classList.add("lite");
+            geo.setDrawRange(0, Math.round(N * .6));
+            clouds.forEach(c => c.visible = false); rays.forEach(r => r.visible = false);
+          }
+        }
+        frames = 0; ftime = 0;
+      }
+    }
   });
 }

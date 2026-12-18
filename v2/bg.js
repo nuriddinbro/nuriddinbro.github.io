@@ -123,13 +123,14 @@
     cv.style.cssText = mobile ? "position:absolute;left:-15%;top:-15%;width:130%;height:130%;display:block" : "width:100%;height:100%;display:block";
     if (mobile && !still) cv.classList.add("drift");
     layer.appendChild(cv);
-    const scale = mobile ? Math.min(devicePixelRatio || 1, 2) * .8 : Math.min(devicePixelRatio || 1, 1.25);
+    // на компьютере - обычная четкость (1 пиксель холста = 1 точка экрана): линии тонкие, а нагрузка на видеокарту меньше
+    const scale = mobile ? Math.min(devicePixelRatio || 1, 2) * .8 : 1;
     function fit() { cv.width = Math.round(innerWidth * big * scale); cv.height = Math.round(innerHeight * big * scale); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); }
     let lastW = 0;
     const onResize = () => { if (innerWidth === lastW && lastW) return; lastW = innerWidth; fit(); render(); };
     // старт с случайного места, чтобы рисунок каждый раз был немного другим
     const t0 = performance.now() - Math.random() * 60000;
-    const step = 1000 / (mobile ? 20 : 30); let last = 0;
+    const step = 1000 / 20; let last = 0; // линии плывут медленно - 20 кадров в секунду глазу хватает
     function render() {
       gl.uniform1f(uT, (performance.now() - t0) / 1000);
       gl.uniform1f(uScroll, scrollY / Math.max(1, innerHeight));
@@ -140,7 +141,9 @@
     if (still) { addEventListener("scroll", render, { passive: true }); return true; }
     (function loop(now) {
       requestAnimationFrame(loop);
-      if (document.hidden || now - last < step) return; // не чаще 30 раз в секунду - движение медленное, больше не нужно
+      if (document.hidden || now - last < step) return;
+      // компьютер не тянет (класс lite ставит app.js) - линии двигаются реже, но все так же плавно по смыслу
+      if (root.classList.contains("lite") && now - last < 100) return;
       last = now; render();
     })(0);
     return true;

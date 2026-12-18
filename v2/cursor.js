@@ -15,7 +15,7 @@
   cv.className = "frost";
   document.body.appendChild(cv);
   const g = cv.getContext("2d");
-  let W, H; const dpr = Math.min(devicePixelRatio || 1, 1.5);
+  let W, H; const dpr = 1;
   const size = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
   size(); addEventListener("resize", size);
 
