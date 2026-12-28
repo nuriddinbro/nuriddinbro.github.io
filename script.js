@@ -252,9 +252,9 @@ const UZ = {
 // ---------- IT: проекты, техника, навыки ----------
 Object.assign(EN, {
   hero_it: "Tashkent · office and remote",
-  lead_it: "IT specialist. I work with equipment, point-of-sale systems and store support. I cut routine work with bots, dashboards and AI. Growing in development and automation.",
-  n_pj: "Projects", n_it: "Equipment",
-  pj_h: "Bots, dashboards and websites for work", pj_a: "Problem", pj_b: "What I did", pj_c: "Result",
+  lead_it: "I automate routine work: I build bots, dashboards and websites with AI. Growing in development. I also work with equipment: checkouts, workstations, store support.",
+  n_pj: "Projects", n_how: "Approach", n_it: "Equipment",
+  pj_h: "Automation and development", pj_a: "Problem", pj_b: "What I did", pj_c: "Result",
   pt1: "Requests", pt2: "Inventory", pt3: "Trainees", pt4: "Website", pt5: "RFID",
   p1_t: "Telegram request bot for a retail chain",
   p1_a: "Stores reported breakdowns in different chats, and requests got lost.",
@@ -273,7 +273,7 @@ Object.assign(EN, {
   p5_t: "RFID tags, a pilot in one store",
   p5_b: "Linking tags to products, stock transfers with handheld terminals, staff training, bug reports to developers.",
   p5_c: "Staff sent problem tags to a bot, and I fixed them remotely.",
-  it_l: "IT and equipment", it_h: "I connect, set up and automate", how_t: "How I build projects",
+  it_l: "Approach and equipment", it_h: "From a task to a working tool", how_t: "How I build projects",
   f1: "Took part in opening 3 branches",
   f2: "Supported 17 checkouts at an off-site event",
   f3: "I connect checkouts, receipt printers, scanners, terminals and workstations",
@@ -292,9 +292,9 @@ Object.assign(EN, {
 });
 Object.assign(UZ, {
   hero_it: "Toshkent · ofis va masofaviy",
-  lead_it: "IT mutaxassisi. Texnika, kassalar va do‘konlarni qo‘llab-quvvatlash bilan ishlayman. Bir xil ishlarni botlar, panellar va AI yordamida kamaytiraman. Dasturlash va avtomatlashtirish yo‘nalishida rivojlanyapman.",
-  n_pj: "Loyihalar", n_it: "Texnika",
-  pj_h: "Ish uchun botlar, panellar va saytlar", pj_a: "Muammo", pj_b: "Nima qildim", pj_c: "Natija",
+  lead_it: "Bir xil ishlarni avtomatlashtiraman: AI yordamida botlar, panellar va saytlar qilaman. Dasturlashda rivojlanyapman. Texnika bilan ham ishlayman: kassalar, ish joylari, do‘konlarni qo‘llab-quvvatlash.",
+  n_pj: "Loyihalar", n_how: "Yondashuv", n_it: "Texnika",
+  pj_h: "Avtomatlashtirish va dasturlash", pj_a: "Muammo", pj_b: "Nima qildim", pj_c: "Natija",
   pt1: "Arizalar", pt2: "Hisob", pt3: "Stajyorlar", pt4: "Sayt", pt5: "RFID",
   p1_t: "Do‘konlar tarmog‘i uchun arizalar Telegram-boti",
   p1_a: "Do‘konlar nosozliklar haqida turli chatlarga yozardi, arizalar yo‘qolib ketardi.",
@@ -313,7 +313,7 @@ Object.assign(UZ, {
   p5_t: "RFID-belgilar, bitta do‘konda pilot",
   p5_b: "Belgilarni tovarlarga bog‘lash, ma’lumot yig‘ish terminali orqali ko‘chirishlar, xodimlarni o‘qitish, dasturchilarga xato hisobotlari.",
   p5_c: "Xodimlar muammoli belgilarni botga yuborardi, men ularni masofadan tuzatardim.",
-  it_l: "IT va texnika", it_h: "Ulayman, sozlayman, avtomatlashtiraman", how_t: "Loyihalarni qanday qilaman",
+  it_l: "Yondashuv va texnika", it_h: "Vazifadan tayyor vositagacha", how_t: "Loyihalarni qanday qilaman",
   f1: "3 ta filialni ishga tushirishda qatnashdim",
   f2: "Sayyor tadbirda 17 ta kassani qo‘llab-quvvatladim",
   f3: "Kassalar, chek printerlari, skanerlar, terminallar va ish joylarini ulayman",
@@ -332,8 +332,8 @@ Object.assign(UZ, {
 });
 const META = {
   ru: { title: document.title },
-  en: { title: "Nuriddin Akhmedov - IT, Automation, Support and QA" },
-  uz: { title: "Nuriddin Axmedov - IT, avtomatlashtirish, qo‘llab-quvvatlash va QA" }
+  en: { title: "Nuriddin Akhmedov - Automation, Development, IT Support" },
+  uz: { title: "Nuriddin Axmedov - avtomatlashtirish, dasturlash, IT-yordam" }
 };
 
 const nodes = document.querySelectorAll("[data-i18n]");
